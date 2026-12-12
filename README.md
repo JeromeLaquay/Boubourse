@@ -2,6 +2,10 @@
 
 Application française de suivi et d’évaluation de prévisions quotidiennes sur un univers fixe de 12 actions et 8 ETF européens. Outil d’expérimentation uniquement : aucune recommandation d’achat/vente ni passage d’ordre.
 
+## Documentation technique
+
+La [documentation d’architecture](docs/architecture.md) décrit les composants, les flux, la base de données, l’API et l’interface à partir des définitions du dépôt. Pour la maintenir à jour après une évolution du code, utiliser le [skill Copilot de maintenance documentaire](.github/skills/maintain-boubourse-docs/SKILL.md).
+
 ## Démarrer l’API, le service de marché et PostgreSQL
 
 Prérequis : Docker Desktop avec Compose.
