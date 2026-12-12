@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+frontend/.nuxt/
+frontend/.output/
+frontend/node_modules/
+backend/target/
+market-data/__pycache__/
+market-data/.venv/
+*.py[cod]

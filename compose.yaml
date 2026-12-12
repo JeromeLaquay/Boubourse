@@ -1,0 +1,62 @@
+services:
+  market-data:
+    build:
+      context: ./market-data
+      dockerfile: Dockerfile
+    environment:
+      MARKETSTACK_API_KEY: ${MARKETSTACK_API_KEY:-}
+      MARKETSTACK_MONTHLY_REQUEST_LIMIT: ${MARKETSTACK_MONTHLY_REQUEST_LIMIT:-0}
+      MARKETSTACK_SYMBOL_MAP: ${MARKETSTACK_SYMBOL_MAP:-}
+      MARKETSTACK_EXCHANGE_MAP: ${MARKETSTACK_EXCHANGE_MAP:-}
+      MARKETSTACK_QUOTA_DB: /data/marketstack_usage.sqlite3
+    ports:
+      - "8001:8000"
+    volumes:
+      - marketstack_data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).read()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: boubourse
+      POSTGRES_USER: boubourse
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-boubourse}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boubourse -d boubourse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/boubourse
+      DATABASE_USERNAME: boubourse
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-boubourse}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      MARKET_DATA_BASE_URL: http://market-data:8000
+      MARKETSTACK_HISTORY_START: ${MARKETSTACK_HISTORY_START:-}
+      AI_FORECAST_BASE_URL: ${AI_FORECAST_BASE_URL:-}
+      AI_FORECAST_MODEL: ${AI_FORECAST_MODEL:-}
+      AI_FORECAST_API_KEY: ${AI_FORECAST_API_KEY:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      market-data:
+        condition: service_healthy
+
+volumes:
+  marketstack_data:
+  postgres_data:
