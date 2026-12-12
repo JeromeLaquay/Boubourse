@@ -1,0 +1,27 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/boubourse}
+    username: ${DATABASE_USERNAME:boubourse}
+    password: ${DATABASE_PASSWORD:boubourse}
+  flyway:
+    enabled: true
+  jackson:
+    time-zone: Europe/Paris
+
+boubourse:
+  market-data:
+    base-url: ${MARKET_DATA_BASE_URL:http://localhost:8001}
+    history-start: ${MARKETSTACK_HISTORY_START:}
+  forecast:
+    base-url: ${AI_FORECAST_BASE_URL:}
+    model: ${AI_FORECAST_MODEL:}
+    api-key: ${AI_FORECAST_API_KEY:}
+  cors:
+    allowed-origins: ${FRONTEND_ORIGIN:http://localhost:3000}
+
+logging:
+  level:
+    root: INFO
